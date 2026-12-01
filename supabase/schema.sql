@@ -99,7 +99,8 @@ create trigger subscriptions_set_updated_at
 -- New accounts: create the profile and start the 7-day trial once the email is
 -- CONFIRMED, not at sign-up. Unconfirmed sign-ups (typos, fake addresses) leave no
 -- rows in our tables, and nobody loses trial days while the confirmation email waits.
--- The name comes from the sign-up form (user metadata), else the email prefix.
+-- The name comes from the sign-up form, else the Google account (full_name / name),
+-- else the email prefix.
 -- ---------------------------------------------------------------------------
 create or replace function public.handle_new_user()
 returns trigger
@@ -111,7 +112,12 @@ begin
     insert into public.profiles (id, display_name)
     values (
         new.id,
-        coalesce(nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''), split_part(new.email, '@', 1))
+        coalesce(
+            nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''),
+            nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+            nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+            split_part(new.email, '@', 1)
+        )
     )
     on conflict (id) do nothing;
     -- The trial starts now (table defaults), i.e. at confirmation
