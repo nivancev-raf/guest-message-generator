@@ -28,7 +28,25 @@ function isSupabaseConfigured() {
 const AUTH_FORMS = { login: 'loginForm', signup: 'signupForm', forgot: 'forgotForm', reset: 'resetForm' };
 const MIN_PASSWORD_LENGTH = 8;
 
-function setAuthMode(mode, statusMessage) {
+// Address our emails come from (Supabase -> Authentication -> SMTP); used to find them in Gmail
+const EMAIL_SENDER = 'smarthost.guestmessages@gmail.com';
+
+// "Open Gmail" etc. for the big mail providers; null when we cannot know where the inbox is
+function inboxLink(email) {
+    const domain = (email.split('@')[1] || '').toLowerCase();
+    if (domain === 'gmail.com' || domain === 'googlemail.com') {
+        // Our email in the right account, also when it landed in Spam
+        const search = ['from:' + EMAIL_SENDER, 'in:anywhere'].map(encodeURIComponent).join('+');
+        return { label: 'Open Gmail', url: `https://mail.google.com/mail/?authuser=${encodeURIComponent(email)}#search/${search}` };
+    }
+    if (/^(outlook|hotmail|live|msn)\./.test(domain)) return { label: 'Open Outlook', url: 'https://outlook.live.com/mail/0/' };
+    if (/^(yahoo|ymail)\./.test(domain)) return { label: 'Open Yahoo Mail', url: 'https://mail.yahoo.com/' };
+    if (['icloud.com', 'me.com', 'mac.com'].includes(domain)) return { label: 'Open iCloud Mail', url: 'https://www.icloud.com/mail' };
+    return null;
+}
+
+// statusEmail: the address we just sent an email to (shows the "Open Gmail" button)
+function setAuthMode(mode, statusMessage, statusEmail) {
     Object.entries(AUTH_FORMS).forEach(([formMode, formId]) => {
         document.getElementById(formId).style.display = formMode === mode ? 'flex' : 'none';
     });
@@ -39,6 +57,19 @@ function setAuthMode(mode, statusMessage) {
     const status = document.getElementById('authStatus');
     status.style.display = mode === 'status' ? 'flex' : 'none';
     document.getElementById('authStatusText').textContent = statusMessage || '';
+
+    const inbox = mode === 'status' && statusEmail ? inboxLink(statusEmail) : null;
+    const inboxBtn = document.getElementById('openInboxBtn');
+    inboxBtn.hidden = !inbox;
+    if (inbox) {
+        inboxBtn.textContent = inbox.label;
+        inboxBtn.href = inbox.url;
+    }
+    document.getElementById('authStatusHint').hidden = !statusEmail;
+    // With a mail button, "Back to log in" becomes the quieter second choice
+    document.getElementById('authStatusBackBtn').className = inbox
+        ? 'btn-text auth-status-back'
+        : 'btn btn-outline btn-medium';
 }
 
 function showAuthError(errorId, message) {
@@ -126,7 +157,7 @@ async function handleSignup(event) {
             if (session) {
                 await enterApp(session);
             } else {
-                setAuthMode('status', `We sent a confirmation link to ${email}. Open it to activate your account, then log in.`);
+                setAuthMode('status', `We sent a confirmation link to ${email}. Open it to activate your account, then log in.`, email);
             }
         } catch (error) {
             showAuthError('signupError', authErrorMessage(error, 'Creating the account failed. Check your internet connection and try again.'));
@@ -145,7 +176,7 @@ async function handleForgotPassword(event) {
         try {
             await sendPasswordReset(email);
             // Same message whether or not the account exists
-            setAuthMode('status', `If an account exists for ${email}, we sent a link to set a new password. Check your inbox (and spam folder).`);
+            setAuthMode('status', `If an account exists for ${email}, we sent a link to set a new password.`, email);
         } catch (error) {
             showAuthError('forgotError', authErrorMessage(error, 'Sending the email failed. Check your internet connection and try again.'));
         }

@@ -135,7 +135,10 @@
         <!-- Success messages (e.g. "Check your email") -->
         <div id="authStatus" class="card login-card auth-status" style="display: none;">
             <p id="authStatusText" class="auth-status-text"></p>
-            <button type="button" class="btn btn-outline btn-medium" data-auth-mode="login">Back to log in</button>
+            <!-- Shown for Gmail / Outlook / Yahoo / iCloud addresses -->
+            <a id="openInboxBtn" class="btn btn-primary btn-medium btn-link" href="#" target="_blank" rel="noopener" hidden></a>
+            <span id="authStatusHint" class="auth-status-hint" hidden>Can't find it? Check your Spam folder.</span>
+            <button type="button" id="authStatusBackBtn" class="btn btn-outline btn-medium" data-auth-mode="login">Back to log in</button>
         </div>
     </div>
 
