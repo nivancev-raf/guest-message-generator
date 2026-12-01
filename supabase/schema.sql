@@ -141,6 +141,9 @@ create trigger on_auth_user_created_confirmed
     when (new.email_confirmed_at is not null)
     execute function public.handle_new_user();
 
+-- Off during the clean-up below (it must not delete those accounts); created again further down
+drop trigger if exists on_profile_deleted on public.profiles;
+
 -- Rows the old version created for accounts that never confirmed: they come back
 -- (with a fresh trial) if the account is confirmed later
 delete from public.subscriptions s
@@ -162,6 +165,26 @@ insert into public.subscriptions (user_id, free_forever)
 select id, true from auth.users
 where email_confirmed_at is not null
 on conflict (user_id) do nothing;
+
+-- Deleting a profile (Table Editor / SQL) deletes the whole account: the login in
+-- auth.users, and through its "on delete cascade" links the apartments (with their
+-- templates) and the subscription. Users cannot delete profiles from the app (no policy).
+-- Note: a running Polar subscription is NOT canceled by this; cancel it in Polar first.
+create or replace function public.delete_account_with_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+    delete from auth.users where id = old.id;
+    return old;
+end;
+$$;
+
+create trigger on_profile_deleted
+    after delete on public.profiles
+    for each row execute function public.delete_account_with_profile();
 
 -- ---------------------------------------------------------------------------
 -- Row Level Security: every user sees and edits only their own rows
