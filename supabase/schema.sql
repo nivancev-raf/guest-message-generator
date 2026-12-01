@@ -96,7 +96,9 @@ create trigger subscriptions_set_updated_at
     for each row execute function public.set_updated_at();
 
 -- ---------------------------------------------------------------------------
--- New accounts (self sign-up): create the profile automatically.
+-- New accounts: create the profile and start the 7-day trial once the email is
+-- CONFIRMED, not at sign-up. Unconfirmed sign-ups (typos, fake addresses) leave no
+-- rows in our tables, and nobody loses trial days while the confirmation email waits.
 -- The name comes from the sign-up form (user metadata), else the email prefix.
 -- ---------------------------------------------------------------------------
 create or replace function public.handle_new_user()
@@ -112,7 +114,7 @@ begin
         coalesce(nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''), split_part(new.email, '@', 1))
     )
     on conflict (id) do nothing;
-    -- Every new account starts a 7-day free trial (table defined below)
+    -- The trial starts now (table defaults), i.e. at confirmation
     insert into public.subscriptions (user_id)
     values (new.id)
     on conflict (user_id) do nothing;
@@ -120,20 +122,45 @@ begin
 end;
 $$;
 
+-- Old version created the rows at sign-up
 drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-    after insert on auth.users
-    for each row execute function public.handle_new_user();
 
--- Profiles for users created before the trigger existed
+-- Confirmed by opening the link in the email
+drop trigger if exists on_auth_user_confirmed on auth.users;
+create trigger on_auth_user_confirmed
+    after update of email_confirmed_at on auth.users
+    for each row
+    when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
+    execute function public.handle_new_user();
+
+-- Already confirmed when created (e.g. "Confirm email" turned off, or a user added in the dashboard)
+drop trigger if exists on_auth_user_created_confirmed on auth.users;
+create trigger on_auth_user_created_confirmed
+    after insert on auth.users
+    for each row
+    when (new.email_confirmed_at is not null)
+    execute function public.handle_new_user();
+
+-- Rows the old version created for accounts that never confirmed: they come back
+-- (with a fresh trial) if the account is confirmed later
+delete from public.subscriptions s
+using auth.users u
+where u.id = s.user_id and u.email_confirmed_at is null;
+delete from public.profiles p
+using auth.users u
+where u.id = p.id and u.email_confirmed_at is null;
+
+-- Profiles for confirmed users created before the trigger existed
 insert into public.profiles (id, display_name)
 select id, split_part(email, '@', 1) from auth.users
+where email_confirmed_at is not null
 on conflict (id) do nothing;
 
--- Accounts that existed before payments were added stay free forever.
--- Safe to re-run: accounts that already have a row (everyone signed up since) are skipped.
+-- Confirmed accounts that existed before payments were added stay free forever.
+-- Safe to re-run: accounts that already have a row (everyone confirmed since) are skipped.
 insert into public.subscriptions (user_id, free_forever)
 select id, true from auth.users
+where email_confirmed_at is not null
 on conflict (user_id) do nothing;
 
 -- ---------------------------------------------------------------------------

@@ -45,7 +45,8 @@ into `public.subscriptions`, and the app unlocks within a few seconds. Renewals,
 failed payments arrive the same way. **Manage subscription** (Profile) opens Polar's customer portal.
 Users can only *read* their own subscription row; the Polar keys live only in Supabase secrets.
 
-Accounts that exist when you run the SQL below stay **free forever**.
+Confirmed accounts that exist when you run the SQL below stay **free forever**. For new accounts the
+profile and the 7-day trial are created when the email is **confirmed**, not at sign-up.
 Until `PAYMENTS_ENABLED` is `true` in `config.js`, payments are off and nobody is blocked.
 
 Polar has two separate worlds with separate accounts, products, tokens and webhooks:
@@ -54,8 +55,8 @@ sandbox first, then repeat steps 2–4 in production when going live.
 
 ### 1. Database
 **SQL Editor**: run the updated [`supabase/schema.sql`](supabase/schema.sql) (safe to run again).
-It adds the `subscriptions` table, starts a trial for every new sign-up and marks all existing accounts
-as free forever.
+It adds the `subscriptions` table, starts a trial for every newly confirmed account and marks all
+existing confirmed accounts as free forever.
 
 ### 2. Polar (start in the sandbox: sandbox.polar.sh)
 1. **Products → New product**: name `SmartHost Monthly`, **Subscription**, €5 every month, no trial
