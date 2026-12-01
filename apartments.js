@@ -117,6 +117,7 @@ async function saveApartment(event) {
     saveBtn.textContent = 'Saving...';
     try {
         const adding = !editingApartmentId;
+        const firstApartment = adding && apartments.length === 0;
         if (editingApartmentId) {
             const updated = await updateApartment(editingApartmentId, values);
             apartments = apartments.map(item => item.id === updated.id ? updated : item);
@@ -126,7 +127,8 @@ async function saveApartment(event) {
             apartments = [...apartments, created];
         }
         refreshApartmentSelects();
-        showView('apartments');
+        // First apartment of a new account: straight on to the first message
+        showView(firstApartment ? 'generator' : 'apartments');
         showToast(adding ? 'Apartment added' : 'Apartment saved', 200);
     } catch (error) {
         console.error('Saving apartment failed', error);
