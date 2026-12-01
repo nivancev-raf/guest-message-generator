@@ -239,9 +239,9 @@ async function loadUserData() {
     populateApartmentSelect();
     selectDefaultApartment();
 
-    // New account: start by adding the first apartment
+    // New account: open the form for adding the first apartment right away
     if (loaded && apartments.length === 0 && currentView === 'generator') {
-        showView('apartments');
+        openApartmentForm();
     }
 }
 
