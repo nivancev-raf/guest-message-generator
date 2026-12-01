@@ -54,6 +54,8 @@ function setAuthMode(mode, statusMessage, statusEmail) {
         error.style.display = 'none';
     });
 
+    document.querySelector('.login-title').textContent = mode === 'signup' ? 'Create your account' : 'Guest messages';
+
     const status = document.getElementById('authStatus');
     status.style.display = mode === 'status' ? 'flex' : 'none';
     document.getElementById('authStatusText').textContent = statusMessage || '';
@@ -209,7 +211,30 @@ function showPasswordReset() {
     setAuthMode('reset');
 }
 
+async function handleGoogleLogin(buttonId, errorId) {
+    document.getElementById(errorId).style.display = 'none';
+    const button = document.getElementById(buttonId);
+    const label = button.querySelector('span');
+    const text = label.textContent;
+    button.disabled = true;
+    label.textContent = 'Opening Google…';
+    try {
+        // The page leaves for Google here; it only comes back on an error
+        await signInWithGoogle();
+    } catch (error) {
+        console.error('Google login failed', error);
+        showAuthError(errorId, authErrorMessage(error, 'Could not open Google. Check your internet connection and try again.'));
+        button.disabled = false;
+        label.textContent = text;
+    }
+}
+
 function initAuthForms() {
+    document.querySelectorAll('.google-only').forEach(element => {
+        element.hidden = !GOOGLE_LOGIN_ENABLED;
+    });
+    document.getElementById('googleLoginBtn').addEventListener('click', () => handleGoogleLogin('googleLoginBtn', 'loginError'));
+    document.getElementById('googleSignupBtn').addEventListener('click', () => handleGoogleLogin('googleSignupBtn', 'signupError'));
     document.getElementById('loginForm').addEventListener('submit', handleLogin);
     document.getElementById('signupForm').addEventListener('submit', handleSignup);
     document.getElementById('forgotForm').addEventListener('submit', handleForgotPassword);
@@ -917,7 +942,9 @@ document.addEventListener('DOMContentLoaded', async function() {
         showScreen('login');
         showAuthError('loginError', /expired|invalid/i.test(authLinkError)
             ? 'This link has expired or was already used. Please request a new one.'
-            : authLinkError);
+            : /denied|cancel/i.test(authLinkError)
+                ? 'Google login was cancelled.'
+                : authLinkError);
         return;
     }
 

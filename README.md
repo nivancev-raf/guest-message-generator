@@ -34,6 +34,26 @@ Visit the app: [https://nivancev-raf.github.io/guest-message-generator/](https:/
 
 > Never commit apartment details, emails or passwords to this repository.
 
+## 🔑 Log in with Google (optional)
+
+The login and sign-up screens show **Continue with Google** / **Sign up with Google** once
+`GOOGLE_LOGIN_ENABLED` is `true` in `config.js`. A Google account arrives already confirmed (no
+confirmation email). An existing email account with the same Gmail address is linked to it by Supabase.
+
+1. **Google Cloud Console** (console.cloud.google.com): create a project (e.g. `SmartHost`).
+2. **Google Auth Platform → Branding** (older consoles: *OAuth consent screen*): app name `SmartHost`,
+   support email, and under *Authorized domains* `nivancev-raf.github.io` and
+   `jcwgqflphmbvhvfpzuqi.supabase.co`. **Audience**: *External*, then **Publish app** so every Google
+   account can log in (the basic email/profile access needs no Google review).
+3. **Clients → Create client**: type *Web application*.
+   - *Authorized JavaScript origins*: `https://nivancev-raf.github.io` and `http://localhost:8000`
+   - *Authorized redirect URIs*: `https://jcwgqflphmbvhvfpzuqi.supabase.co/auth/v1/callback`
+
+   Copy the **Client ID** and **Client secret** (the secret is a password: never in this repository).
+4. **Supabase → Authentication → Sign In / Providers → Google**: enable it, paste the Client ID and
+   Client secret, save. (*Redirect URLs* from the backend setup above already allow the app.)
+5. Set `GOOGLE_LOGIN_ENABLED = true` in `config.js`, commit and deploy.
+
 ## 📱 Installation
 
 ### As a Web App
