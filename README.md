@@ -34,6 +34,16 @@ Visit the app: [https://nivancev-raf.github.io/guest-message-generator/](https:/
 
 > Never commit apartment details, emails or passwords to this repository.
 
+## 📱 Installation
+
+### As a Web App
+- Visit the URL in any modern browser and log in
+- On mobile devices, you can "Add to Home Screen" for app-like experience (log in once inside the home screen app)
+
+### Local Development
+1. Clone the repository
+2. Serve the folder: `python -m http.server 8000` or use Live Server extension in VS Code
+
 ## 🔑 Log in with Google (optional)
 
 The login and sign-up screens show **Continue with Google** / **Sign up with Google** once
@@ -53,16 +63,6 @@ confirmation email). An existing email account with the same Gmail address is li
 4. **Supabase → Authentication → Sign In / Providers → Google**: enable it, paste the Client ID and
    Client secret, save. (*Redirect URLs* from the backend setup above already allow the app.)
 5. Set `GOOGLE_LOGIN_ENABLED = true` in `config.js`, commit and deploy.
-
-## 📱 Installation
-
-### As a Web App
-- Visit the URL in any modern browser and log in
-- On mobile devices, you can "Add to Home Screen" for app-like experience (log in once inside the home screen app)
-
-### Local Development
-1. Clone the repository
-2. Serve the folder: `python -m http.server 8000` or use Live Server extension in VS Code
 
 ## 🏗️ Project Structure
 
