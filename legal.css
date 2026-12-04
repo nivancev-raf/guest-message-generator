@@ -1,0 +1,99 @@
+/* Privacy policy and terms pages (same look as the app) */
+:root {
+    --ink: #16140F;
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --border-card: #E8E2D6;
+    --text-body: #3D3830;
+    --text-muted: #6B655A;
+    --bronze: #8A6233;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-body);
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.legal {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 16px 64px;
+}
+
+.legal-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.legal-brand img {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+}
+
+.legal-brand span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    color: var(--bronze);
+}
+
+h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.updated {
+    margin: 0 0 24px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+    padding: 4px 20px 12px;
+}
+
+h2 {
+    margin: 22px 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+p, li {
+    margin: 0 0 10px;
+}
+
+ul {
+    padding-left: 20px;
+    margin: 0 0 10px;
+}
+
+a {
+    color: var(--bronze);
+    font-weight: 700;
+}
+
+.legal-footer {
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+}
