@@ -119,6 +119,21 @@ Deno.serve(async (request) => {
         return reply(200, 'No matching user');
     }
 
+    // The account may have been deleted in Supabase while its Polar subscription kept running.
+    // Acknowledge such events: failing them makes Polar retry, and it may then switch the
+    // whole webhook endpoint off. (Cancel a user's subscription in Polar before deleting them.)
+    const { data: account, error: accountError } = await supabase.auth.admin.getUserById(userId);
+    if (!account?.user) {
+        // deno-lint-ignore no-explicit-any
+        const status = (accountError as any)?.status;
+        if (accountError && status !== 404) {
+            console.error('Looking up the account failed', accountError);
+            return reply(500, 'Auth lookup failed');
+        }
+        console.warn(`${eventType}: account ${userId} no longer exists (subscription ${subscriptionId}); ignored`);
+        return reply(200, 'Account no longer exists');
+    }
+
     const { data: current, error: readError } = await supabase
         .from('subscriptions')
         .select('provider_updated_at, provider_subscription_id, status, ends_at')
@@ -154,6 +169,8 @@ Deno.serve(async (request) => {
             provider_updated_at: updatedAt
         }, { onConflict: 'user_id' });
     if (writeError) {
+        // Deleted between the check above and now (foreign key to auth.users)
+        if (writeError.code === '23503') return reply(200, 'Account no longer exists');
         console.error('Saving subscription failed', writeError);
         return reply(500, 'Database error');
     }
