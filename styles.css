@@ -636,23 +636,125 @@ button:disabled {
    Loading + login
    --------------------------------------------------------------------------- */
 
+/* Covers the page while the login is checked; the login or app screen shows underneath as it fades */
 .loading-screen {
-    min-height: 100vh;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
     align-items: center;
     justify-content: center;
+    background: var(--bg);
+    transition: opacity 250ms ease;
 }
 
-.spinner {
-    width: 36px;
-    height: 36px;
-    border: 3px solid var(--border-card);
-    border-top-color: var(--gold);
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
+.loading-screen.is-leaving {
+    opacity: 0;
+    pointer-events: none;
 }
 
-@keyframes spin {
-    to { transform: rotate(360deg); }
+/* The logo stays centred; the slow-connection text hangs below it */
+.loading-brand {
+    position: relative;
+    margin-top: -40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+}
+
+.loading-logo {
+    width: 128px;
+    height: 128px;
+    border-radius: 30px;
+    box-shadow: 0 16px 34px -14px rgba(14, 13, 11, .5);
+}
+
+.loading-bar {
+    width: 96px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border-card);
+    overflow: hidden;
+}
+
+.loading-bar-run {
+    width: 40%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--gold);
+    animation: loading-slide 1.3s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+
+@keyframes loading-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
+.loading-slow {
+    position: absolute;
+    top: calc(100% + 24px);
+    left: 50%;
+    width: 280px;
+    margin-left: -140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    visibility: hidden;
+    opacity: 0;
+    animation: loading-slow-in 300ms ease 8s forwards;
+}
+
+@keyframes loading-slow-in {
+    to { visibility: visible; opacity: 1; }
+}
+
+.loading-slow-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.loading-slow-text {
+    max-width: 260px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.loading-retry {
+    width: 200px;
+    height: 48px;
+    margin-top: 18px;
+    border: 1.5px solid var(--gold);
+    background: transparent;
+    color: var(--bronze);
+}
+
+.loading-retry:hover {
+    background: var(--badge-bg);
+}
+
+.loading-tagline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(44px + env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--text-muted);
+}
+
+/* Reduced motion: the gold line stands still */
+@media (prefers-reduced-motion: reduce) {
+    .loading-bar-run {
+        animation: none;
+        transform: translateX(75%);
+    }
 }
 
 .login-screen {

@@ -15,7 +15,17 @@ function getSelectedApartment() {
 
 // Show one of the screens: 'loading', 'login' or 'app'
 function showScreen(name) {
-    document.getElementById('loadingScreen').style.display = name === 'loading' ? 'flex' : 'none';
+    const loading = document.getElementById('loadingScreen');
+    if (name === 'loading') {
+        loading.classList.remove('is-leaving');
+        loading.style.display = '';
+    } else if (loading.style.display !== 'none' && !loading.classList.contains('is-leaving')) {
+        // Fade out over the screen that is now underneath
+        loading.classList.add('is-leaving');
+        setTimeout(() => {
+            if (loading.classList.contains('is-leaving')) loading.style.display = 'none';
+        }, motionDelay(250));
+    }
     document.getElementById('loginScreen').style.display = name === 'login' ? 'block' : 'none';
     document.getElementById('appScreen').style.display = name === 'app' ? 'block' : 'none';
 }

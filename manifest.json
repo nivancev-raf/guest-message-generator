@@ -5,7 +5,7 @@
   "start_url": "/guest-message-generator/",
   "scope": "/guest-message-generator/",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#F6F4EF",
   "theme_color": "#2c3e50",
   "orientation": "portrait",
   "icons": [

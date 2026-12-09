@@ -29,9 +29,20 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Loading screen (shown while the session is being checked) -->
+    <!-- Loading screen (shown while the session is being checked; fades out in showScreen) -->
     <div id="loadingScreen" class="screen loading-screen">
-        <div class="spinner"></div>
+        <div class="loading-brand">
+            <img src="icon-512.png" alt="SmartHost" class="loading-logo">
+            <div class="loading-bar" role="progressbar" aria-label="Loading"><div class="loading-bar-run"></div></div>
+            <!-- Appears after 8 s by CSS alone, so it also shows when a script never finishes loading.
+                 The inline onclick works for the same reason: app.js may not have run yet. -->
+            <div class="loading-slow" role="alert">
+                <span class="loading-slow-title">Still connecting…</span>
+                <span class="loading-slow-text">This is taking longer than usual. Check your internet connection.</span>
+                <button type="button" class="btn btn-medium loading-retry" onclick="location.reload()">Try again</button>
+            </div>
+        </div>
+        <span class="loading-tagline">Guest messages for your apartments</span>
     </div>
 
     <!-- Login screen -->
