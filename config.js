@@ -8,3 +8,15 @@ const GOOGLE_LOGIN_ENABLED = true;
 // Access to data is protected by login + Row Level Security policies (supabase/schema.sql).
 const SUPABASE_URL = 'https://jcwgqflphmbvhvfpzuqi.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2Rf5PCPV6EAqaxzcpePYEw_tyS7t3e2';
+
+// Payments (Polar). The payment page and the subscription page are opened by the
+// polar-checkout Edge Function, which holds the Polar keys; nothing secret goes here.
+// false: payments are off, nobody is blocked after the trial and no trial banner shows.
+const PAYMENTS_ENABLED = false;
+// Testing payments on the live site while PAYMENTS_ENABLED is false (e.g. with Polar's sandbox):
+// they are on for accounts logged in with these emails, and in any browser opened once with
+// ?payments=test (?payments=off turns that off again). Everyone else is not affected.
+const PAYMENTS_TEST_EMAILS = ['smarthost.guestmessages@gmail.com'];
+const PLAN_NAME = 'SmartHost Monthly';
+const PLAN_PRICE = '€5';
+const TRIAL_DAYS = 7;
