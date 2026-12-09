@@ -9,7 +9,9 @@ const APP_URL = window.location.origin + window.location.pathname;
 // the reset link carries type=recovery, an expired link carries an error
 const authLinkParams = new URLSearchParams(window.location.hash.slice(1));
 const isPasswordRecoveryLink = authLinkParams.get('type') === 'recovery';
-const authLinkError = authLinkParams.get('error_description');
+// Google login reports a cancel / failure in the query string instead
+const authLinkError = authLinkParams.get('error_description')
+    || new URLSearchParams(window.location.search).get('error_description');
 
 // null when the Supabase library could not be loaded (e.g. no internet connection)
 const supabaseClient = window.supabase
@@ -40,6 +42,15 @@ async function signUp(email, password, displayName) {
     });
     if (error) throw error;
     return data.session;
+}
+
+// Goes to Google and comes back to this page logged in (new users are created on the way)
+async function signInWithGoogle() {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: APP_URL }
+    });
+    if (error) throw error;
 }
 
 async function sendPasswordReset(email) {
