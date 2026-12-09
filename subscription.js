@@ -10,10 +10,15 @@ let paymentPollTimer = null;
 let paymentPollUntil = 0;
 let paywallReturnFocus = null;
 let openingPolarPage = false;
+let paymentResult = null; // part of the result sheet that is open: 'success', 'confirming', 'pending', 'failed'
+let paymentResultReturnFocus = null;
+let paymentConfirmTimer = null;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAYMENT_POLL_MS = 4000;
 const PAYMENT_POLL_WINDOW_MS = 10 * 60 * 1000;
+// "Confirming your payment" turns into "Still confirming" after this; polling goes on
+const PAYMENT_CONFIRM_TIMEOUT_MS = 60 * 1000;
 
 // Test switch for this browser only: ?payments=test turns payments on, ?payments=off off again
 const PAYMENTS_TEST_KEY = 'smarthost.paymentsTest';
@@ -40,8 +45,22 @@ const paymentsTestBrowser = (() => {
     }
 })();
 
-// After paying, Polar sends people back to the app with ?subscribed=1
-const returnedFromCheckout = new URLSearchParams(window.location.search).has('subscribed');
+// Back from the Polar checkout: after paying with ?subscribed=1 ('success'), through its
+// back link with ?checkout=failed ('failed': declined card, or closed before paying)
+let checkoutReturn = (() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('subscribed')) return 'success';
+    if (params.get('checkout') === 'failed') return 'failed';
+    return null;
+})();
+
+function clearCheckoutParams() {
+    const params = new URLSearchParams(window.location.search);
+    params.delete('subscribed');
+    params.delete('checkout');
+    const query = params.toString();
+    history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
+}
 
 function paymentsEnabled() {
     if (PAYMENTS_ENABLED === true || paymentsTestBrowser) return true;
@@ -345,8 +364,9 @@ async function polarErrorCode(error) {
 // The link arrives from the server a moment after the tap. Browsers only allow a new tab
 // during the tap itself, so open it right away and send it to the link when it arrives.
 // The home screen app goes there in place: Polar brings it back to the app afterwards.
+// Resolves to true once the Polar page is open
 async function openPolarPage(action, button) {
-    if (!paymentsEnabled() || !currentUser || openingPolarPage) return;
+    if (!paymentsEnabled() || !currentUser || openingPolarPage) return false;
     openingPolarPage = true;
     const label = button ? button.textContent : '';
     if (button) {
@@ -369,6 +389,7 @@ async function openPolarPage(action, button) {
         }
         // Paying, cancelling or changing the card comes back through the webhook
         awaitPayment();
+        return true;
     } catch (error) {
         if (tab) tab.close();
         console.error(`Opening the Polar ${action} page failed`, error);
@@ -382,6 +403,7 @@ async function openPolarPage(action, button) {
         } else {
             showToast('Could not open it. Try again.');
         }
+        return false;
     } finally {
         openingPolarPage = false;
         if (button) {
@@ -405,6 +427,87 @@ function handleSubscriptionAction(event) {
     } else {
         startCheckout(event);
     }
+}
+
+// --- Result sheet after the Polar checkout ---
+
+const PAYMENT_RESULT_PARTS = {
+    success: { element: 'paymentSuccess', title: 'paymentSuccessTitle', focus: 'paymentStartBtn' },
+    confirming: { element: 'paymentConfirming', title: 'paymentConfirmingTitle', focus: 'paymentConfirmingCloseBtn' },
+    pending: { element: 'paymentPending', title: 'paymentPendingTitle', focus: 'paymentPendingOkBtn' },
+    failed: { element: 'paymentFailed', title: 'paymentFailedTitle', focus: 'paymentRetryBtn', alert: true }
+};
+
+function isPaymentResultOpen() {
+    return document.getElementById('paymentResultSheet').classList.contains('is-open');
+}
+
+function renderPaymentSummary() {
+    const summary = document.getElementById('paymentSummary');
+    const sub = currentSubscription || {};
+    summary.innerHTML = '';
+    addPlanRow(summary, 'Plan', PLAN_NAME);
+    const badge = document.createElement('span');
+    setBadge(badge, 'Active', 'success');
+    summary.lastChild.querySelector('.plan-row-value').appendChild(badge);
+    addPlanRow(summary, 'Price', ' / month', PLAN_PRICE);
+    if (sub.renews_at) addPlanRow(summary, 'Next payment', formatLongDate(sub.renews_at));
+    if (formatCard(sub)) addPlanRow(summary, 'Payment method', formatCard(sub));
+}
+
+// Open the sheet on one of its parts, or switch the open sheet to another part
+function showPaymentResult(result) {
+    const part = PAYMENT_RESULT_PARTS[result];
+    const sheet = document.getElementById('paymentResultSheet');
+    const wasOpen = isPaymentResultOpen();
+
+    paymentResult = result;
+    clearTimeout(paymentConfirmTimer);
+    if (result === 'success') renderPaymentSummary();
+    Object.entries(PAYMENT_RESULT_PARTS).forEach(([name, info]) => {
+        document.getElementById(info.element).hidden = name !== result;
+    });
+    sheet.setAttribute('role', part.alert ? 'alertdialog' : 'dialog');
+    sheet.setAttribute('aria-labelledby', part.title);
+    if (part.alert) {
+        sheet.setAttribute('aria-describedby', 'paymentFailedText');
+    } else {
+        sheet.removeAttribute('aria-describedby');
+    }
+
+    if (result === 'confirming') {
+        paymentConfirmTimer = setTimeout(() => {
+            if (paymentResult === 'confirming' && isPaymentResultOpen()) showPaymentResult('pending');
+        }, PAYMENT_CONFIRM_TIMEOUT_MS);
+    }
+
+    if (!wasOpen) {
+        paymentResultReturnFocus = document.activeElement;
+        document.getElementById('paymentResultBackdrop').classList.add('is-open');
+        sheet.classList.add('is-open');
+        sheet.setAttribute('aria-hidden', 'false');
+    }
+    setTimeout(() => document.getElementById(part.focus).focus({ preventScroll: true }), motionDelay(wasOpen ? 0 : 80));
+}
+
+function closePaymentResult() {
+    clearTimeout(paymentConfirmTimer);
+    paymentResult = null;
+    const sheet = document.getElementById('paymentResultSheet');
+    if (!sheet.classList.contains('is-open')) return;
+    document.getElementById('paymentResultBackdrop').classList.remove('is-open');
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    if (paymentResultReturnFocus && paymentResultReturnFocus.focus) paymentResultReturnFocus.focus({ preventScroll: true });
+}
+
+function closePaymentResultTo(view) {
+    closePaymentResult();
+    showView(view);
+}
+
+async function retryCheckout(event) {
+    if (await openPolarPage('checkout', event.currentTarget)) closePaymentResult();
 }
 
 // --- Waiting for the webhook after checkout ---
@@ -434,10 +537,16 @@ async function pollPayment() {
     await refreshSubscription();
     const after = getPlanState();
 
-    if (after === 'active' && before !== 'active') {
+    // The result sheet is still open: it turns into "You're subscribed" instead of a toast
+    const sheetWaiting = paymentResult !== null && paymentResult !== 'success' && isPaymentResultOpen();
+    if (after === 'active' && (before !== 'active' || sheetWaiting)) {
         stopPaymentPoll();
         closePaywall();
-        showToast('Subscription active – thank you!');
+        if (sheetWaiting) {
+            showPaymentResult('success');
+        } else {
+            showToast('Subscription active – thank you!');
+        }
         return;
     }
     // Changes made in the portal (card, cancel, resume): stop once something changed
@@ -460,15 +569,30 @@ function handleSubscriptionVisibility() {
 // Called once the user's data is loaded
 function afterSubscriptionLoaded() {
     renderSubscriptionUI();
-    if (returnedFromCheckout && window.location.search) {
-        history.replaceState(null, '', APP_URL);
-        if (getPlanState() !== 'active') awaitPayment();
+    if (!checkoutReturn) return;
+    const result = checkoutReturn;
+    checkoutReturn = null;
+    clearCheckoutParams();
+    if (!paymentsEnabled()) return;
+
+    const active = getPlanState() === 'active';
+    if (result === 'success') {
+        if (active) {
+            showPaymentResult('success');
+        } else {
+            // The webhook usually lands a few seconds after Polar sends people back
+            showPaymentResult('confirming');
+            awaitPayment();
+        }
+    } else if (!active) {
+        showPaymentResult('failed');
     }
 }
 
 function resetSubscriptionState() {
     stopPaymentPoll();
     closePaywall();
+    closePaymentResult();
     currentSubscription = null;
     renderSubscriptionUI();
 }
@@ -479,14 +603,22 @@ function initSubscription() {
     document.getElementById('paywallSubscribeBtn').addEventListener('click', startCheckout);
     document.getElementById('paywallCloseBtn').addEventListener('click', closePaywall);
     document.getElementById('paywallBackdrop').addEventListener('click', closePaywall);
+    document.getElementById('paymentStartBtn').addEventListener('click', () => closePaymentResultTo('generator'));
+    document.getElementById('paymentRetryBtn').addEventListener('click', retryCheckout);
+    document.getElementById('paymentResultBackdrop').addEventListener('click', closePaymentResult);
+    document.querySelectorAll('[data-payment-close]').forEach(button => button.addEventListener('click', closePaymentResult));
+    document.querySelectorAll('[data-payment-plan]').forEach(button => button.addEventListener('click', () => closePaymentResultTo('profile')));
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') closePaywall();
+        if (event.key !== 'Escape') return;
+        closePaywall();
+        closePaymentResult();
     });
     document.addEventListener('visibilitychange', handleSubscriptionVisibility);
     // Plan name and price come from config.js
     document.getElementById('paywallPlanName').textContent = PLAN_NAME;
     document.getElementById('paywallPrice').textContent = PLAN_PRICE;
     document.getElementById('paywallSubscribeBtn').textContent = `Subscribe · ${PLAN_PRICE} / month`;
+    document.getElementById('paymentRetryBtn').textContent = `Try again · ${PLAN_PRICE} / month`;
     renderSubscriptionUI();
     if (paymentsTestChanged) {
         showToast(paymentsTestChanged === 'on' ? 'Payments test mode on' : 'Payments test mode off', 600);

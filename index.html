@@ -626,6 +626,96 @@
                 <span class="sheet-note">Your apartments and templates stay saved. Cancel anytime.</span>
             </div>
         </div>
+
+        <!-- Back from the Polar checkout: paid / confirming / still confirming / not paid (subscription.js) -->
+        <div id="paymentResultBackdrop" class="sheet-backdrop" aria-hidden="true"></div>
+        <div id="paymentResultSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="paymentSuccessTitle" aria-hidden="true">
+            <div class="sheet-handle" aria-hidden="true"></div>
+
+            <div id="paymentSuccess" class="payment-result" hidden>
+                <div class="sheet-hero">
+                    <div class="sheet-icon sheet-icon-large sheet-icon-success">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+                    </div>
+                    <h2 id="paymentSuccessTitle" class="sheet-title">You're subscribed</h2>
+                    <p class="sheet-text">Payment received. You can generate and send guest messages again.</p>
+                </div>
+                <div id="paymentSummary" class="payment-summary"></div>
+                <div class="sheet-actions">
+                    <button type="button" id="paymentStartBtn" class="btn btn-primary">Start generating</button>
+                    <button type="button" class="btn-text sheet-dismiss" data-payment-plan>View plan details</button>
+                    <span class="sheet-note">A receipt is on its way to your email.</span>
+                </div>
+            </div>
+
+            <div id="paymentConfirming" class="payment-result" hidden>
+                <div class="sheet-hero">
+                    <div class="sheet-icon sheet-icon-large">
+                        <svg class="payment-spinner" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+                    </div>
+                    <h2 id="paymentConfirmingTitle" class="sheet-title">Confirming your payment</h2>
+                    <p class="sheet-text">This usually takes a few seconds. Please keep the app open.</p>
+                </div>
+                <div class="payment-steps">
+                    <div class="payment-step">
+                        <svg class="payment-step-done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+                        <span>Payment sent to Polar</span>
+                    </div>
+                    <div class="payment-step">
+                        <span class="payment-step-busy" aria-hidden="true"><span></span></span>
+                        <span>Activating your subscription</span>
+                    </div>
+                </div>
+                <div class="sheet-actions">
+                    <button type="button" id="paymentConfirmingCloseBtn" class="btn-text sheet-dismiss" data-payment-close>Close and continue</button>
+                    <span class="sheet-note">We'll let you know when it's active.</span>
+                </div>
+            </div>
+
+            <div id="paymentPending" class="payment-result" hidden>
+                <div class="sheet-hero">
+                    <div class="sheet-icon sheet-icon-large">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </div>
+                    <h2 id="paymentPendingTitle" class="sheet-title">Still confirming your payment</h2>
+                    <p class="sheet-text">This is taking longer than usual. If you paid, your plan turns active by itself in a few minutes. You'll see it under Plan in Profile.</p>
+                </div>
+                <div class="sheet-actions">
+                    <button type="button" id="paymentPendingOkBtn" class="btn btn-primary" data-payment-close>OK</button>
+                    <button type="button" class="btn-text sheet-dismiss" data-payment-plan>View plan details</button>
+                </div>
+            </div>
+
+            <div id="paymentFailed" class="payment-result" hidden>
+                <div class="sheet-hero">
+                    <div class="sheet-icon sheet-icon-large sheet-icon-danger">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M14.5 14.5l3 3M17.5 14.5l-3 3"/></svg>
+                    </div>
+                    <h2 id="paymentFailedTitle" class="sheet-title">Payment didn't go through</h2>
+                    <p id="paymentFailedText" class="sheet-text">You haven't been charged. The card may have been declined, or checkout was closed before paying.</p>
+                </div>
+                <div class="payment-steps">
+                    <span class="payment-steps-label">Things to try</span>
+                    <div class="payment-step">
+                        <svg class="payment-step-tip" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                        <span>Check the card number and expiry date</span>
+                    </div>
+                    <div class="payment-step">
+                        <svg class="payment-step-tip" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                        <span>Use a different card</span>
+                    </div>
+                    <div class="payment-step">
+                        <svg class="payment-step-tip" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                        <span>Ask your bank to allow the payment</span>
+                    </div>
+                </div>
+                <div class="sheet-actions">
+                    <button type="button" id="paymentRetryBtn" class="btn btn-primary"></button>
+                    <button type="button" class="btn-text sheet-dismiss" data-payment-close>Not now</button>
+                    <span class="sheet-note">Your apartments and templates stay saved.</span>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Scripts -->

@@ -118,7 +118,9 @@ Deno.serve(async (request) => {
             customer_name: profile?.display_name ?? null,
             metadata: { user_id: user.id },
             success_url: withParam(returnUrl, 'subscribed', '1'),
-            return_url: returnUrl
+            // Polar's back link: taken without paying (card declined, or changed their mind).
+            // The app shows the "Payment didn't go through" sheet for it.
+            return_url: withParam(returnUrl, 'checkout', 'failed')
         };
         let checkout;
         try {

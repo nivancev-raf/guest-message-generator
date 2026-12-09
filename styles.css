@@ -2024,3 +2024,133 @@ button:disabled {
     color: var(--text-muted);
     text-align: center;
 }
+
+/* Back from the Polar checkout: one sheet, one of its .payment-result parts shown */
+.payment-result {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.sheet-icon-large {
+    width: 64px;
+    height: 64px;
+}
+
+.sheet-icon-success {
+    background: #E3EFE7;
+    color: var(--success);
+}
+
+.sheet-icon-danger {
+    background: #F7E3DF;
+    color: var(--danger);
+}
+
+.payment-summary,
+.payment-steps {
+    background: var(--surface);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+}
+
+.payment-summary {
+    padding: 4px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.payment-summary .plan-row {
+    min-height: 44px;
+}
+
+.payment-summary .plan-row + .plan-row {
+    border-top: 1px solid var(--border-divider);
+}
+
+.payment-summary .plan-row-label {
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.payment-summary .plan-row-value {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.payment-summary .badge {
+    margin-left: 8px;
+}
+
+.payment-steps {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.payment-steps-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-label);
+}
+
+.payment-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-body);
+}
+
+.payment-step svg {
+    flex-shrink: 0;
+}
+
+.payment-step-done {
+    color: var(--success);
+}
+
+.payment-step-tip {
+    color: var(--bronze);
+}
+
+.payment-step-busy {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.payment-step-busy span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: payment-pulse 1.2s ease-in-out infinite;
+}
+
+.payment-spinner {
+    animation: payment-spin 1s linear infinite;
+}
+
+@keyframes payment-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes payment-pulse {
+    50% { opacity: .3; }
+}
+
+/* Reduced motion: spinner and dot stand still */
+@media (prefers-reduced-motion: reduce) {
+    .payment-spinner,
+    .payment-step-busy span {
+        animation: none;
+    }
+}

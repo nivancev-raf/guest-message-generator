@@ -1,4 +1,4 @@
-const CACHE_NAME = 'guest-message-generator-v18';
+const CACHE_NAME = 'guest-message-generator-v19';
 const urlsToCache = [
   '/guest-message-generator/',
   '/guest-message-generator/index.html',
