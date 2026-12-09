@@ -15,11 +15,38 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PAYMENT_POLL_MS = 4000;
 const PAYMENT_POLL_WINDOW_MS = 10 * 60 * 1000;
 
+// Test switch for this browser only: ?payments=test turns payments on, ?payments=off off again
+const PAYMENTS_TEST_KEY = 'smarthost.paymentsTest';
+let paymentsTestChanged = null; // 'on' / 'off' when the link was just used (shown as a toast)
+const paymentsTestBrowser = (() => {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const value = params.get('payments');
+        if (value === 'test') {
+            localStorage.setItem(PAYMENTS_TEST_KEY, '1');
+            paymentsTestChanged = 'on';
+        } else if (value === 'off') {
+            localStorage.removeItem(PAYMENTS_TEST_KEY);
+            paymentsTestChanged = 'off';
+        }
+        if (value !== null) {
+            params.delete('payments');
+            const query = params.toString();
+            history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
+        }
+        return localStorage.getItem(PAYMENTS_TEST_KEY) === '1';
+    } catch {
+        return false;
+    }
+})();
+
 // After paying, Polar sends people back to the app with ?subscribed=1
 const returnedFromCheckout = new URLSearchParams(window.location.search).has('subscribed');
 
 function paymentsEnabled() {
-    return PAYMENTS_ENABLED === true;
+    if (PAYMENTS_ENABLED === true || paymentsTestBrowser) return true;
+    const email = currentUser && currentUser.email ? currentUser.email.toLowerCase() : '';
+    return !!email && PAYMENTS_TEST_EMAILS.includes(email);
 }
 
 // 'none'        payments off, or the state could not be loaded: nobody is blocked
@@ -461,4 +488,7 @@ function initSubscription() {
     document.getElementById('paywallPrice').textContent = PLAN_PRICE;
     document.getElementById('paywallSubscribeBtn').textContent = `Subscribe · ${PLAN_PRICE} / month`;
     renderSubscriptionUI();
+    if (paymentsTestChanged) {
+        showToast(paymentsTestChanged === 'on' ? 'Payments test mode on' : 'Payments test mode off', 600);
+    }
 }
