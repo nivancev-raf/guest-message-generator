@@ -1,6 +1,6 @@
 // Log in with Google: true once the Google provider is set up in Supabase
 // (Authentication -> Sign In / Providers -> Google). false hides the Google buttons.
-const GOOGLE_LOGIN_ENABLED = false;
+const GOOGLE_LOGIN_ENABLED = true;
 
 // Supabase project configuration
 // SUPABASE_ANON_KEY holds the Publishable key (sb_publishable_...) or the legacy anon key.
