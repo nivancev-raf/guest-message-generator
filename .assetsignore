@@ -1,0 +1,6 @@
+# Files Cloudflare must not publish on the website (repository-only files)
+.git
+.github
+.gitignore
+README.md
+supabase
