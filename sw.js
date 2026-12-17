@@ -1,23 +1,23 @@
-const CACHE_NAME = 'guest-message-generator-v20';
+const CACHE_NAME = 'guest-message-generator-v21';
 const urlsToCache = [
-  '/guest-message-generator/',
-  '/guest-message-generator/index.html',
-  '/guest-message-generator/manifest.json',
-  '/guest-message-generator/styles.css',
-  '/guest-message-generator/config.js',
-  '/guest-message-generator/utils.js',
-  '/guest-message-generator/templates.js',
-  '/guest-message-generator/auth.js',
-  '/guest-message-generator/api.js',
-  '/guest-message-generator/pwa.js',
-  '/guest-message-generator/menu.js',
-  '/guest-message-generator/apartments.js',
-  '/guest-message-generator/editor.js',
-  '/guest-message-generator/profile.js',
-  '/guest-message-generator/subscription.js',
-  '/guest-message-generator/app.js',
-  '/guest-message-generator/icon-192.png',
-  '/guest-message-generator/icon-512.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './styles.css',
+  './config.js',
+  './utils.js',
+  './templates.js',
+  './auth.js',
+  './api.js',
+  './pwa.js',
+  './menu.js',
+  './apartments.js',
+  './editor.js',
+  './profile.js',
+  './subscription.js',
+  './app.js',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // Install event

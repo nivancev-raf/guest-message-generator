@@ -2,20 +2,20 @@
   "name": "Guest Message Generator",
   "short_name": "GuestMsg",
   "description": "Generate personalized messages for apartment guests",
-  "start_url": "/guest-message-generator/",
-  "scope": "/guest-message-generator/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#F6F4EF",
   "theme_color": "#2c3e50",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/guest-message-generator/icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/guest-message-generator/icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

@@ -14,7 +14,7 @@ function initializePWA() {
     // Register service worker
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-            navigator.serviceWorker.register('/guest-message-generator/sw.js')
+            navigator.serviceWorker.register('sw.js')
                 .then(function(registration) {
                     console.log('ServiceWorker registration successful');
                 }, function(err) {
