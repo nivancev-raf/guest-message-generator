@@ -271,6 +271,7 @@ function resetAppState() {
     currentProfile = null;
     apartments = [];
     resetSubscriptionState();
+    cancelInstallPrompt();
     populateApartmentSelect();
     clearAllFields();
 }
@@ -304,6 +305,7 @@ async function loadUserData() {
 
     updateGreeting();
     afterSubscriptionLoaded();
+    scheduleInstallPrompt();
 
     populateApartmentSelect();
     selectDefaultApartment();

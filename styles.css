@@ -2256,3 +2256,173 @@ button:disabled {
         animation: none;
     }
 }
+
+/* ---------------------------------------------------------------------------
+   Add to Home Screen (pwa.js)
+   --------------------------------------------------------------------------- */
+
+/* Outside the app screen, so it also opens over the scrolling login screen */
+.sheet-backdrop.sheet-fixed {
+    position: fixed;
+}
+
+.sheet.sheet-fixed {
+    position: fixed;
+    max-width: var(--app-max-width);
+    margin: 0 auto;
+}
+
+.install-logo {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    margin-bottom: 6px;
+    box-shadow: 0 12px 26px -12px rgba(14, 13, 11, .5);
+}
+
+.btn-with-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.install-steps {
+    margin: 0;
+    padding: 18px 16px;
+    list-style: none;
+    counter-reset: install-step;
+    background: var(--surface);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.install-step {
+    counter-increment: install-step;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.install-step-icon {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: var(--badge-bg);
+    color: var(--bronze);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Step number on the icon's corner */
+.install-step .install-step-icon::before {
+    content: counter(install-step);
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Login screen tip (iPhone) */
+.install-tip {
+    position: relative;
+    margin-top: 16px;
+    padding: 14px 44px 14px 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--gold);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.install-tip .install-step-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+}
+
+.install-tip-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.install-tip-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.install-tip-text .btn-text {
+    font-size: 12px;
+    text-decoration: underline;
+}
+
+.install-tip-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Profile > App */
+.install-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.install-row-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    flex-shrink: 0;
+}
+
+.install-row-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.install-row-btn {
+    width: auto;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    white-space: nowrap;
+}

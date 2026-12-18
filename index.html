@@ -166,6 +166,19 @@
             <button type="button" id="authStatusBackBtn" class="btn btn-outline btn-medium" data-auth-mode="login">Back to log in</button>
         </div>
 
+        <!-- iPhone only: install first, the Home Screen app does not share Safari's login (pwa.js) -->
+        <div id="installTip" class="install-tip" hidden>
+            <span class="install-step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>
+            <div class="install-tip-text">
+                <span class="install-tip-title">Add to your Home Screen</span>
+                <span>Then log in from the app.</span>
+                <button type="button" id="installTipHowBtn" class="btn-text">Show me how</button>
+            </div>
+            <button type="button" id="installTipCloseBtn" class="install-tip-close" aria-label="Hide tip">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
         <p class="legal-links"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
     </div>
 
@@ -535,6 +548,16 @@
                         </div>
                     </div>
 
+                    <!-- Shown on a phone while the app is not installed (pwa.js) -->
+                    <div id="installSection" class="section" hidden>
+                        <div class="section-label">APP</div>
+                        <div class="card install-row">
+                            <img src="icon-192.png" alt="" class="install-row-logo">
+                            <span class="install-row-title">Install the app</span>
+                            <button type="button" id="installProfileBtn" class="btn btn-primary install-row-btn">Install</button>
+                        </div>
+                    </div>
+
                     <div id="planSection" class="section" hidden>
                         <div class="section-label">PLAN</div>
                         <div class="card">
@@ -726,6 +749,52 @@
                     <span class="sheet-note">Your apartments and templates stay saved.</span>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Add to Home Screen (pwa.js): Android's install dialog, or the steps to do it by hand -->
+    <div id="installBackdrop" class="sheet-backdrop sheet-fixed" aria-hidden="true"></div>
+    <div id="installSheet" class="sheet sheet-fixed" role="dialog" aria-modal="true" aria-labelledby="installTitle" aria-hidden="true">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-hero">
+            <img src="icon-192.png" alt="" class="install-logo">
+            <h2 id="installTitle" class="sheet-title">Install SmartHost</h2>
+            <p id="installText" class="sheet-text">Open it with one tap from your home screen.</p>
+        </div>
+        <ol id="installStepsIos" class="install-steps" hidden>
+                <li class="install-step">
+                    <span class="install-step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span>
+                    <span>Tap Share in Safari</span>
+                </li>
+                <li class="install-step">
+                    <span class="install-step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>
+                    <span>Tap Add to Home Screen</span>
+                </li>
+                <li class="install-step">
+                    <span class="install-step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+                    <span>Tap Add</span>
+                </li>
+        </ol>
+        <ol id="installStepsAndroid" class="install-steps" hidden>
+                <li class="install-step">
+                    <span class="install-step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></span>
+                    <span>Tap ⋮ in the browser menu</span>
+                </li>
+                <li class="install-step">
+                    <span class="install-step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>
+                    <span>Tap Install app or Add to Home screen</span>
+                </li>
+                <li class="install-step">
+                    <span class="install-step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+                    <span>Tap Install</span>
+                </li>
+        </ol>
+        <div class="sheet-actions">
+            <button type="button" id="installSheetBtn" class="btn btn-primary btn-with-icon">
+                <svg id="installSheetIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+                <span id="installSheetLabel">Install app</span>
+            </button>
+            <button type="button" id="installLaterBtn" class="btn-text sheet-dismiss">Not now</button>
         </div>
     </div>
 

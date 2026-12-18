@@ -347,9 +347,7 @@ function closePaywall() {
 
 // --- Polar pages (links come from the polar-checkout Edge Function) ---
 
-function isStandaloneApp() {
-    return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-}
+// isStandaloneApp() is in pwa.js
 
 // Error code the function sent back ('already_subscribed', 'no_customer', ...)
 async function polarErrorCode(error) {
