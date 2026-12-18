@@ -4,7 +4,7 @@ A Progressive Web App (PWA) for generating personalized messages for apartment g
 
 ## 🌐 Live Demo
 
-Visit the app: [https://nivancev-raf.github.io/guest-message-generator/](https://nivancev-raf.github.io/guest-message-generator/)
+Visit the app: [https://guestmessage.app/](https://guestmessage.app/)
 
 ## ✨ Features
 
@@ -26,7 +26,7 @@ Visit the app: [https://nivancev-raf.github.io/guest-message-generator/](https:/
 
 1. Create a project on [supabase.com](https://supabase.com)
 2. **Authentication → Sign In / Providers → Email**: enable *Allow new users to sign up* and *Confirm email*
-3. **Authentication → URL Configuration**: set *Site URL* to `https://nivancev-raf.github.io/guest-message-generator/` and add the same URL (plus `http://localhost:8000/` for local testing) to *Redirect URLs*. Confirmation and password reset links only open allowed URLs
+3. **Authentication → URL Configuration**: set *Site URL* to `https://guestmessage.app/` and add the same URL (plus `http://localhost:8000/` for local testing) to *Redirect URLs*. Confirmation and password reset links only open allowed URLs
 4. **Authentication → SMTP Settings** (*Emails → SMTP* in newer dashboards): the built-in email service only sends a few emails per hour and is meant for testing. For real users enable custom SMTP, e.g. Gmail (`smtp.gmail.com`, port `465`, your Gmail address as user and a Google [App Password](https://myaccount.google.com/apppasswords) as password)
 5. Optional: **Authentication → Email Templates** to translate the *Confirm signup* and *Reset password* emails
 6. **SQL Editor**: run [`supabase/schema.sql`](supabase/schema.sql). It also creates a trigger that adds a profile for every new account. Apartments are added by users in the app (or with a data script kept outside of the repository)
@@ -123,11 +123,11 @@ confirmation email). An existing email account with the same Gmail address is li
 
 1. **Google Cloud Console** (console.cloud.google.com): create a project (e.g. `SmartHost`).
 2. **Google Auth Platform → Branding** (older consoles: *OAuth consent screen*): app name `SmartHost`,
-   support email, and under *Authorized domains* `nivancev-raf.github.io` and
+   support email, and under *Authorized domains* `guestmessage.app` and
    `jcwgqflphmbvhvfpzuqi.supabase.co`. **Audience**: *External*, then **Publish app** so every Google
    account can log in (the basic email/profile access needs no Google review).
 3. **Clients → Create client**: type *Web application*.
-   - *Authorized JavaScript origins*: `https://nivancev-raf.github.io` and `http://localhost:8000`
+   - *Authorized JavaScript origins*: `https://guestmessage.app` and `http://localhost:8000`
    - *Authorized redirect URIs*: `https://jcwgqflphmbvhvfpzuqi.supabase.co/auth/v1/callback`
 
    Copy the **Client ID** and **Client secret** (the secret is a password: never in this repository).

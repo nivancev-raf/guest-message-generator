@@ -11,13 +11,13 @@
 //   POLAR_ACCESS_TOKEN   Organization Access Token (scopes: checkouts:write, customer_sessions:write)
 //   POLAR_PRODUCT_ID     ID of the "SmartHost Monthly" product
 //   POLAR_SERVER         "sandbox" while testing, "production" when live
-//   APP_URL              optional, default https://nivancev-raf.github.io/guest-message-generator/
+//   APP_URL              optional, default https://guestmessage.app/
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createPolar } from 'npm:@polar-sh/sdk@1.0.2/2026-10';
 
-const APP_URL = Deno.env.get('APP_URL') ?? 'https://nivancev-raf.github.io/guest-message-generator/';
+const APP_URL = Deno.env.get('APP_URL') ?? 'https://guestmessage.app/';
 const PRODUCT_ID = Deno.env.get('POLAR_PRODUCT_ID') ?? '';
 
 const supabase = createClient(
