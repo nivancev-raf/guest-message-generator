@@ -115,11 +115,55 @@ CLI alternative: `supabase functions deploy polar-checkout --no-verify-jwt` (sam
 1. Clone the repository
 2. Serve the folder: `python -m http.server 8000` or use Live Server extension in VS Code
 
+## 🚀 Deployment (Cloudflare Workers)
+
+The site is a Cloudflare Worker with static assets, built from this repository on every push
+(Cloudflare → Workers & Pages → `guest-message-generator`). There is no build step: the files are
+published as they are. `.assetsignore` keeps repository-only files (README, `supabase/`, `.github/`)
+off the site.
+
+| Branch | Where it goes |
+|---|---|
+| `release` | **Production**: https://guestmessage.app |
+| `main` and other branches | **Preview** only: a `…workers.dev` URL, the live site does not change |
+
+**Working on a change**
+1. Push to `main` (or a feature branch).
+2. Cloudflare → `guest-message-generator` → **Deployments**: open the build for that branch and use
+   its **Preview URL** to check the change (also on a phone).
+
+**Publishing to guestmessage.app**
+```bash
+git checkout release
+git merge main
+git push origin release
+```
+The new version is live a minute or two after the build finishes. Installed apps pick it up the next
+time they are opened (the service worker loads from the network first).
+
+**Good to know**
+- Previews use the **production Supabase database**: what you change there changes real data.
+- Google's sign-in button only works on origins listed in Google Cloud (*Authorized JavaScript
+  origins*), so on a preview URL it fails unless that URL is added. Links in emails (confirmation,
+  password reset) always open guestmessage.app.
+- Cloudflare build settings: production branch `release`, deploy command `npx wrangler deploy`;
+  preview builds on, preview command `npx wrangler versions upload` (Settings → Build, for each
+  branch and for *Previews Base*).
+- Supabase Edge Functions (`supabase/functions/`) are **not** deployed by a push: deploy them with
+  the Supabase CLI or dashboard.
+- The domain is registered at Cloudflare until Dec 18, 2027, with automatic renewal off.
+
 ## 🔑 Log in with Google (optional)
 
 The login and sign-up screens show **Continue with Google** / **Sign up with Google** once
 `GOOGLE_LOGIN_ENABLED` is `true` in `config.js`. A Google account arrives already confirmed (no
 confirmation email). An existing email account with the same Gmail address is linked to it by Supabase.
+
+With `GOOGLE_CLIENT_ID` set in `config.js`, the button is Google's own (`google-login.js`, Google
+Identity Services): the login happens on this page and Supabase checks Google's ID token, so Google
+shows `guestmessage.app` to the user. The redirect through Supabase (where Google shows the Supabase
+project address) stays as the fallback: no client ID, Google's script blocked, or the app opened from
+the iPhone home screen.
 
 1. **Google Cloud Console** (console.cloud.google.com): create a project (e.g. `SmartHost`).
 2. **Google Auth Platform → Branding** (older consoles: *OAuth consent screen*): app name `SmartHost`,
@@ -127,13 +171,16 @@ confirmation email). An existing email account with the same Gmail address is li
    `jcwgqflphmbvhvfpzuqi.supabase.co`. **Audience**: *External*, then **Publish app** so every Google
    account can log in (the basic email/profile access needs no Google review).
 3. **Clients → Create client**: type *Web application*.
-   - *Authorized JavaScript origins*: `https://guestmessage.app` and `http://localhost:8000`
+   - *Authorized JavaScript origins*: `https://guestmessage.app`, `http://localhost` and `http://localhost:8000`
    - *Authorized redirect URIs*: `https://jcwgqflphmbvhvfpzuqi.supabase.co/auth/v1/callback`
 
    Copy the **Client ID** and **Client secret** (the secret is a password: never in this repository).
 4. **Supabase → Authentication → Sign In / Providers → Google**: enable it, paste the Client ID and
    Client secret, save. (*Redirect URLs* from the backend setup above already allow the app.)
-5. Set `GOOGLE_LOGIN_ENABLED = true` in `config.js`, commit and deploy.
+   Paste the same Client ID into **Client IDs** too (needed by Google's own button), and leave
+   *Skip nonce checks* off.
+5. Set `GOOGLE_LOGIN_ENABLED = true` and `GOOGLE_CLIENT_ID` (the Client ID, it is public) in
+   `config.js`, commit and deploy.
 
 ## 🏗️ Project Structure
 
@@ -142,6 +189,7 @@ confirmation email). An existing email account with the same Gmail address is li
 ├── styles.css          # All CSS styles and responsive design
 ├── config.js           # Supabase project URL + anon (public) key
 ├── auth.js             # Login, sign up, password reset, session (Supabase Auth)
+├── google-login.js     # Google's own sign-in button (Google Identity Services)
 ├── api.js              # Data access layer (profiles, apartments)
 ├── templates.js        # Default message templates + placeholder rendering
 ├── menu.js             # Navigation: bottom tab bar, top bar and views
