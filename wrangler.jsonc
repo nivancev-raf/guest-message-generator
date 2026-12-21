@@ -1,0 +1,11 @@
+// Cloudflare Workers configuration: the site is the files in this folder, served as static assets.
+// .assetsignore lists the repository-only files that are not published.
+{
+  "name": "guest-message-generator",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./"
+  },
+  // Lets `wrangler preview` (Cloudflare preview builds) run; the block can stay empty
+  "previews": {}
+}

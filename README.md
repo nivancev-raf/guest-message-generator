@@ -119,8 +119,9 @@ CLI alternative: `supabase functions deploy polar-checkout --no-verify-jwt` (sam
 
 The site is a Cloudflare Worker with static assets, built from this repository on every push
 (Cloudflare → Workers & Pages → `guest-message-generator`). There is no build step: the files are
-published as they are. `.assetsignore` keeps repository-only files (README, `supabase/`, `.github/`)
-off the site.
+published as they are. `wrangler.jsonc` names the Worker and serves this folder as static assets;
+`.assetsignore` keeps repository-only files (README, `supabase/`, `.github/`, `wrangler.jsonc`) off
+the site.
 
 | Branch | Where it goes |
 |---|---|
