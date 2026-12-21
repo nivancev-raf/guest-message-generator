@@ -5,7 +5,7 @@ const GOOGLE_LOGIN_ENABLED = true;
 // Public, safe to publish. Set: Google's own button, and Google shows this app's domain.
 // Empty: the old button, where Google shows the Supabase project address.
 // The same ID must be in Supabase -> Authentication -> Providers -> Google -> Client IDs.
-const GOOGLE_CLIENT_ID = '';
+const GOOGLE_CLIENT_ID = '462065967976-gjue4s21b5937g26gbdhmtghrkk6mua1.apps.googleusercontent.com';
 
 // Supabase project configuration
 // SUPABASE_ANON_KEY holds the Publishable key (sb_publishable_...) or the legacy anon key.
