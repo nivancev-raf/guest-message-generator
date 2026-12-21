@@ -1,4 +1,4 @@
-const CACHE_NAME = 'guest-message-generator-v25';
+const CACHE_NAME = 'guest-message-generator-v26';
 const urlsToCache = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const urlsToCache = [
   './editor.js',
   './profile.js',
   './subscription.js',
+  './support.js',
   './app.js',
   './icon-192.png',
   './icon-512.png'

@@ -949,6 +949,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     initMessagesEditor();
     initProfile();
     initSubscription();
+    initSupport();
     document.getElementById('retryLoadBtn').addEventListener('click', loadUserData);
     
     // Initial button state update

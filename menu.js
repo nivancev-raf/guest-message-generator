@@ -11,7 +11,8 @@ const VIEWS = {
     apartments: { element: 'viewApartments', tab: 'apartments', title: 'Apartments' },
     apartmentForm: { element: 'viewApartmentForm', tab: 'apartments', title: 'Edit apartment', kicker: 'APARTMENTS', back: 'apartments' },
     messages: { element: 'viewMessages', tab: 'messages', title: 'Templates' },
-    profile: { element: 'viewProfile', tab: 'profile', title: 'Profile' }
+    profile: { element: 'viewProfile', tab: 'profile', title: 'Profile' },
+    support: { element: 'viewSupport', tab: 'profile', title: 'Contact support', kicker: 'HELP', back: 'profile' }
 };
 
 const TAB_ORDER = ['generator', 'apartments', 'messages', 'profile'];

@@ -25,3 +25,8 @@ const PAYMENTS_TEST_EMAILS = ['smarthost.guestmessages@gmail.com'];
 const PLAN_NAME = 'SmartHost Monthly';
 const PLAN_PRICE = '€5';
 const TRIAL_DAYS = 7;
+
+// Contact support (Profile). true: an in-app form, sent by the support-message Edge Function
+// (needs RESEND_API_KEY in Supabase). false: the Contact support row opens the mail app instead.
+const SUPPORT_FORM_ENABLED = false;
+const SUPPORT_EMAIL = 'support@guestmessage.app';

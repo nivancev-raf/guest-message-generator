@@ -602,14 +602,16 @@
                     <div class="section">
                         <div class="section-label">HELP</div>
                         <div class="card card-flush">
-                            <a href="mailto:support@guestmessage.app?subject=SmartHost%20support" class="support-row">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+                            <button type="button" id="contactSupportBtn" class="support-row">
+                                <span class="support-row-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
                                 <span class="support-row-text">
-                                    <span class="support-row-title">Help &amp; support</span>
-                                    <span class="support-row-email">support@guestmessage.app</span>
+                                    <span class="support-row-title">Contact support</span>
+                                    <span class="support-row-email">Send us a message from the app</span>
                                 </span>
-                            </a>
+                                <svg class="support-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                            </button>
                         </div>
+                        <span class="helper support-note">We usually reply within one business day.</span>
                     </div>
 
                     <div class="card card-flush">
@@ -617,6 +619,67 @@
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>
                             Log out
                         </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Contact support (support.js), a sub-screen of Profile: the form, then "Message sent" -->
+            <section id="viewSupport" class="view view-sub">
+                <header class="topbar">
+                    <button type="button" class="topbar-back" aria-label="Back">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                    </button>
+                    <div class="topbar-text">
+                        <span class="kicker">HELP</span>
+                        <span class="topbar-title">Contact support</span>
+                    </div>
+                </header>
+
+                <form id="supportForm" novalidate>
+                    <div class="view-content">
+                        <div class="card">
+                            <label class="field">
+                                <span class="field-label">Subject</span>
+                                <input type="text" id="supportSubject" class="input" maxlength="120" placeholder="In a few words" autocomplete="off">
+                            </label>
+                            <label class="field">
+                                <span class="field-label">Message</span>
+                                <textarea id="supportMessage" class="input support-textarea" maxlength="2000" placeholder="How can we help?"></textarea>
+                                <span id="supportCount" class="helper support-count">0 / 2000</span>
+                            </label>
+                        </div>
+
+                        <p class="support-reply">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+                            <span>We reply to <strong class="support-user-email"></strong>, usually within one business day.</span>
+                        </p>
+
+                        <div id="supportError" class="form-error" role="alert" style="display: none;"></div>
+                    </div>
+
+                    <div class="sticky-action support-actions">
+                        <button type="submit" id="supportSendBtn" class="btn btn-primary">Send message</button>
+                        <span class="support-alt">Prefer email? <a class="support-mail-link" href="#"></a></span>
+                    </div>
+                </form>
+
+                <div id="supportSent" class="support-sent" hidden>
+                    <div class="view-content">
+                        <div class="support-sent-hero">
+                            <div class="support-sent-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+                            </div>
+                            <h2 id="supportSentTitle" class="support-sent-title" tabindex="-1">Message sent</h2>
+                            <p class="support-sent-text">Thanks! We'll reply to <strong class="support-user-email"></strong>, usually within one business day.</p>
+                        </div>
+                        <div class="card support-summary">
+                            <div class="plan-row"><span class="plan-row-label">Subject</span><span id="supportSentSubject" class="plan-row-value"></span></div>
+                            <div class="divider"></div>
+                            <div class="plan-row"><span class="plan-row-label">Request</span><span id="supportSentReference" class="plan-row-value"></span></div>
+                        </div>
+                    </div>
+                    <div class="sticky-action">
+                        <button type="button" id="supportDoneBtn" class="btn btn-primary">Back to profile</button>
                     </div>
                 </div>
             </section>
@@ -828,6 +891,7 @@
     <script src="editor.js"></script>
     <script src="profile.js"></script>
     <script src="subscription.js"></script>
+    <script src="support.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

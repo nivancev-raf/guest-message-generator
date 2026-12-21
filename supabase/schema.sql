@@ -242,6 +242,25 @@ grant select on public.profiles to service_role;
 revoke select on public.apartments from anon;
 
 -- ---------------------------------------------------------------------------
+-- Support messages sent from the app (Profile -> Contact support).
+-- Only the support-message Edge Function (service role) reads and writes them;
+-- they are a backup of the emails sent to support and the basis of its rate limit.
+-- ---------------------------------------------------------------------------
+create table if not exists public.support_messages (
+    id         bigint generated always as identity primary key,
+    user_id    uuid references auth.users (id) on delete cascade,
+    email      text not null,
+    subject    text not null,
+    message    text not null,
+    status     text not null default 'pending',   -- pending, sent, failed
+    created_at timestamptz not null default now()
+);
+create index if not exists support_messages_user_idx on public.support_messages (user_id, created_at);
+alter table public.support_messages enable row level security;
+revoke all on public.support_messages from anon, authenticated;
+grant select, insert, update on public.support_messages to service_role;
+
+-- ---------------------------------------------------------------------------
 -- Keep-alive: the GitHub workflow calls keepalive_ping() every day.
 -- A read that returns nothing did not stop the free project from being paused,
 -- so the ping writes a timestamp. anon can only call the function, not touch the table.

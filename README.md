@@ -191,6 +191,25 @@ Google's script blocked, or a failed login through `/auth/google`.
 5. Set `GOOGLE_LOGIN_ENABLED = true` and `GOOGLE_CLIENT_ID` (the Client ID, it is public) in
    `config.js`, commit and deploy.
 
+## 💬 Contact support (in-app form)
+
+Profile → **Contact support** opens a form (subject + message). The `support-message` Edge Function
+saves it in `public.support_messages` and emails it to `support@guestmessage.app` through
+[Resend](https://resend.com), with *Reply-To* set to the user's address, so you answer with a plain Reply.
+The user then sees "Message sent" with a request number (e.g. `#SH-0042`, also in the email subject).
+At most 5 messages per account per hour. Until `SUPPORT_FORM_ENABLED` is `true` in `config.js`, the row
+opens the mail app instead.
+
+1. **Mailbox**: make sure `support@guestmessage.app` receives mail (e.g. Cloudflare → Email → Email Routing,
+   forwarding to your Gmail).
+2. **Resend**: create an account, **Domains → Add domain** `guestmessage.app`, add the DNS records it shows
+   in Cloudflare and wait for *Verified*. Then **API Keys → Create** (sending access).
+3. **Supabase**: run the updated [`supabase/schema.sql`](supabase/schema.sql) (adds `support_messages`);
+   deploy [`supabase/functions/support-message/index.ts`](supabase/functions/support-message/index.ts) as
+   `support-message` with *Enforce JWT verification* **off** (it checks the login itself); add the secret
+   `RESEND_API_KEY`. Optional: `SUPPORT_TO`, `SUPPORT_FROM` (default `SmartHost Support <support@guestmessage.app>`).
+4. Set `SUPPORT_FORM_ENABLED = true` in `config.js` and deploy.
+
 ## 🏗️ Project Structure
 
 ```
@@ -207,6 +226,7 @@ Google's script blocked, or a failed login through `/auth/google`.
 ├── apartments.js       # Apartment list + add / edit / delete form
 ├── editor.js           # Templates view (apartment, language, message type)
 ├── profile.js          # Profile view (display name, log out)
+├── support.js          # Contact support form (Profile) and "Message sent"
 ├── subscription.js     # Free trial banner, paywall sheet, Plan card in Profile
 ├── app.js              # Main application logic and DOM manipulation
 ├── utils.js            # Date formatting helpers
@@ -215,6 +235,7 @@ Google's script blocked, or a failed login through `/auth/google`.
 ├── manifest.json       # PWA manifest file
 ├── supabase/schema.sql # Database tables + Row Level Security policies
 ├── supabase/functions/polar-checkout/index.ts  # Opens the Polar payment page / customer portal
+├── supabase/functions/support-message/index.ts # Emails Contact support messages through Resend
 ├── supabase/functions/polar-webhook/index.ts   # Unlocks accounts when Polar reports a payment
 ├── .github/workflows/keepalive.yml  # Daily keep-alive write to Supabase
 ├── icon-192.png        # App icon (192x192)
