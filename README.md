@@ -120,8 +120,9 @@ CLI alternative: `supabase functions deploy polar-checkout --no-verify-jwt` (sam
 The site is a Cloudflare Worker with static assets, built from this repository on every push
 (Cloudflare → Workers & Pages → `guest-message-generator`). There is no build step: the files are
 published as they are. `wrangler.jsonc` names the Worker and serves this folder as static assets;
-`.assetsignore` keeps repository-only files (README, `supabase/`, `.github/`, `wrangler.jsonc`) off
-the site.
+`worker.js` runs only for `/auth/google` (Google's sign-in redirect, see below). `.assetsignore`
+keeps repository-only files (README, `supabase/`, `.github/`, `wrangler.jsonc`, `worker.js`) off the
+site.
 
 | Branch | Where it goes |
 |---|---|
@@ -164,9 +165,11 @@ confirmation email). An existing email account with the same Gmail address is li
 
 With `GOOGLE_CLIENT_ID` set in `config.js`, the button is Google's own (`google-login.js`, Google
 Identity Services): the login happens on this page and Supabase checks Google's ID token, so Google
-shows `guestmessage.app` to the user. The redirect through Supabase (where Google shows the Supabase
-project address) stays as the fallback: no client ID, Google's script blocked, or the app opened from
-the iPhone home screen.
+shows `guestmessage.app` to the user. Google's button opens a popup; in the app opened from the
+iPhone home screen the popup does not come back, so there it goes to Google and back instead: Google
+posts the token to `/auth/google` (`worker.js`), which hands it to the page. The redirect through
+Supabase (where Google shows the Supabase project address) stays as the fallback: no client ID,
+Google's script blocked, or a failed login through `/auth/google`.
 
 1. **Google Cloud Console** (console.cloud.google.com): create a project (e.g. `SmartHost`).
 2. **Google Auth Platform → Branding** (older consoles: *OAuth consent screen*): app name `SmartHost`,
@@ -175,7 +178,10 @@ the iPhone home screen.
    account can log in (the basic email/profile access needs no Google review).
 3. **Clients → Create client**: type *Web application*.
    - *Authorized JavaScript origins*: `https://guestmessage.app`, `http://localhost` and `http://localhost:8000`
-   - *Authorized redirect URIs*: `https://jcwgqflphmbvhvfpzuqi.supabase.co/auth/v1/callback`
+   - *Authorized redirect URIs*: `https://jcwgqflphmbvhvfpzuqi.supabase.co/auth/v1/callback` and
+     `https://guestmessage.app/auth/google` (the iPhone home screen app)
+   - For a preview URL, add it to both lists (`https://main-…workers.dev` and
+     `https://main-…workers.dev/auth/google`)
 
    Copy the **Client ID** and **Client secret** (the secret is a password: never in this repository).
 4. **Supabase → Authentication → Sign In / Providers → Google**: enable it, paste the Client ID and
@@ -193,6 +199,8 @@ the iPhone home screen.
 ├── config.js           # Supabase project URL + anon (public) key
 ├── auth.js             # Login, sign up, password reset, session (Supabase Auth)
 ├── google-login.js     # Google's own sign-in button (Google Identity Services)
+├── worker.js           # Cloudflare Worker: receives Google's sign-in redirect at /auth/google
+├── wrangler.jsonc      # Cloudflare Workers configuration
 ├── api.js              # Data access layer (profiles, apartments)
 ├── templates.js        # Default message templates + placeholder rendering
 ├── menu.js             # Navigation: bottom tab bar, top bar and views

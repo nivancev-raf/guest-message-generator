@@ -976,6 +976,21 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
 
+    // Back from Google's sign-in in redirect mode (iPhone home screen app)
+    const googleRedirect = takeGoogleRedirectCredential();
+    if (googleRedirect) {
+        try {
+            await enterApp(await signInWithGoogleToken(googleRedirect.token, googleRedirect.nonce || undefined));
+        } catch (error) {
+            console.error('Google login failed', error);
+            showScreen('login');
+            // The redirect did not work here: offer the old Google button instead
+            useOldGoogleButton();
+            showAuthError('loginError', authErrorMessage(error, 'Google login failed. Please try again.'));
+        }
+        return;
+    }
+
     if (authLinkError) {
         history.replaceState(null, '', APP_URL);
         showScreen('login');
