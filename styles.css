@@ -1749,6 +1749,44 @@ button:disabled {
     background: #FBF3F1;
 }
 
+.support-row {
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    color: var(--text-body);
+    text-decoration: none;
+    transition: background .2s ease;
+}
+
+.support-row:hover {
+    background: var(--surface-subtle);
+}
+
+.support-row svg {
+    color: var(--bronze);
+    flex-shrink: 0;
+}
+
+.support-row-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.support-row-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.support-row-email {
+    font-size: 13px;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
 /* ---------------------------------------------------------------------------
    Reduced motion: screens, pill and toasts change instantly
    --------------------------------------------------------------------------- */
