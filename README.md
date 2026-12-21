@@ -148,8 +148,10 @@ time they are opened (the service worker loads from the network first).
   origins*), so on a preview URL it fails unless that URL is added. Links in emails (confirmation,
   password reset) always open guestmessage.app.
 - Cloudflare build settings: production branch `release`, deploy command `npx wrangler deploy`;
-  preview builds on, preview command `npx wrangler versions upload` (Settings → Build, for each
-  branch and for *Previews Base*).
+  preview builds on, preview command `npx wrangler preview` (Settings → Build, for each branch
+  and for *Previews Base*). Each branch gets its own Preview, and `wrangler preview` needs the
+  `previews` block in `wrangler.jsonc`; `wrangler versions upload` fails there with a Worker name
+  mismatch.
 - Supabase Edge Functions (`supabase/functions/`) are **not** deployed by a push: deploy them with
   the Supabase CLI or dashboard.
 - The domain is registered at Cloudflare until Dec 18, 2027, with automatic renewal off.
