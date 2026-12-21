@@ -53,6 +53,14 @@ async function signInWithGoogle() {
     if (error) throw error;
 }
 
+// Google's button (google-login.js) hands over an ID token; Supabase checks it and logs in
+// (new users are created on the way, the same as with the redirect)
+async function signInWithGoogleToken(token, nonce) {
+    const { data, error } = await supabaseClient.auth.signInWithIdToken({ provider: 'google', token, nonce });
+    if (error) throw error;
+    return data.session;
+}
+
 async function sendPasswordReset(email) {
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: APP_URL });
     if (error) throw error;

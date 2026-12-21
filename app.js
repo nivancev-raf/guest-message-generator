@@ -28,6 +28,7 @@ function showScreen(name) {
     }
     document.getElementById('loginScreen').style.display = name === 'login' ? 'block' : 'none';
     document.getElementById('appScreen').style.display = name === 'app' ? 'block' : 'none';
+    if (name === 'login') renderGoogleButtons();
 }
 
 function isSupabaseConfigured() {
@@ -65,6 +66,7 @@ function setAuthMode(mode, statusMessage, statusEmail) {
     });
 
     document.querySelector('.login-title').textContent = mode === 'signup' ? 'Create your account' : 'Guest messages';
+    renderGoogleButtons();
 
     const status = document.getElementById('authStatus');
     status.style.display = mode === 'status' ? 'flex' : 'none';
@@ -239,12 +241,27 @@ async function handleGoogleLogin(buttonId, errorId) {
     }
 }
 
+// Called by Google's button once the user picked an account
+async function handleGoogleCredential(token, nonce) {
+    const errorId = document.getElementById('signupForm').style.display === 'flex' ? 'signupError' : 'loginError';
+    document.getElementById(errorId).style.display = 'none';
+    showScreen('loading');
+    try {
+        await enterApp(await signInWithGoogleToken(token, nonce));
+    } catch (error) {
+        console.error('Google login failed', error);
+        showScreen('login');
+        showAuthError(errorId, authErrorMessage(error, 'Google login failed. Check your internet connection and try again.'));
+    }
+}
+
 function initAuthForms() {
     document.querySelectorAll('.google-only').forEach(element => {
         element.hidden = !GOOGLE_LOGIN_ENABLED;
     });
     document.getElementById('googleLoginBtn').addEventListener('click', () => handleGoogleLogin('googleLoginBtn', 'loginError'));
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleGoogleLogin('googleSignupBtn', 'signupError'));
+    initGoogleButton(handleGoogleCredential);
     document.getElementById('loginForm').addEventListener('submit', handleLogin);
     document.getElementById('signupForm').addEventListener('submit', handleSignup);
     document.getElementById('forgotForm').addEventListener('submit', handleForgotPassword);

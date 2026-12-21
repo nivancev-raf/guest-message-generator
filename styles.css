@@ -808,6 +808,18 @@ button:disabled {
     background: var(--surface-subtle);
 }
 
+/* Google's own button (google-login.js): the space is kept while it loads */
+.google-slot {
+    min-height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.google-slot[hidden] {
+    display: none;
+}
+
 .auth-divider {
     display: flex;
     align-items: center;

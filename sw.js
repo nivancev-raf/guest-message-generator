@@ -1,4 +1,4 @@
-const CACHE_NAME = 'guest-message-generator-v23';
+const CACHE_NAME = 'guest-message-generator-v24';
 const urlsToCache = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const urlsToCache = [
   './utils.js',
   './templates.js',
   './auth.js',
+  './google-login.js',
   './api.js',
   './pwa.js',
   './menu.js',

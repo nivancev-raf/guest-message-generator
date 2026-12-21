@@ -1,6 +1,11 @@
 // Log in with Google: true once the Google provider is set up in Supabase
 // (Authentication -> Sign In / Providers -> Google). false hides the Google buttons.
 const GOOGLE_LOGIN_ENABLED = true;
+// Web client ID from Google Cloud Console (Clients -> Web client), e.g. 1234-abc.apps.googleusercontent.com.
+// Public, safe to publish. Set: Google's own button, and Google shows this app's domain.
+// Empty: the old button, where Google shows the Supabase project address.
+// The same ID must be in Supabase -> Authentication -> Providers -> Google -> Client IDs.
+const GOOGLE_CLIENT_ID = '';
 
 // Supabase project configuration
 // SUPABASE_ANON_KEY holds the Publishable key (sb_publishable_...) or the legacy anon key.
